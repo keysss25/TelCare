@@ -1,0 +1,114 @@
+
+{% extends "base.html" %}
+
+{% block title %}Daftar Konselor | TEL-CARE{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-page">
+
+    <aside class="sidebar">
+
+        <div class="sidebar-brand">
+            <div class="brand-logo small">TC</div>
+            <div>
+                <h2>TEL-CARE</h2>
+                <span>Student Counseling</span>
+            </div>
+        </div>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('booking') }}">Layanan Konseling</a>
+            <a href="{{ url_for('counselor_directory') }}" class="active">
+                Daftar Konselor
+            </a>
+            <a href="{{ url_for('my_bookings') }}">Jadwal Saya</a>
+            <a href="{{ url_for('history') }}">Riwayat</a>
+            <a href="{{ url_for('profile') }}">Profil</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="logout-link">Keluar</a>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">TEL-CARE PORTAL</span>
+                <h2>Daftar Konselor</h2>
+            </div>
+
+            <div class="user-info">{{ session.full_name }}</div>
+        </header>
+
+        <section class="welcome-card">
+            <div>
+                <span class="welcome-label">OUR COUNSELORS</span>
+                <h1>Kenali Konselor Kami</h1>
+                <p>
+                    Temukan konselor berdasarkan bidang
+                    pendampingan yang sesuai dengan kebutuhanmu.
+                </p>
+            </div>
+
+            <div class="welcome-icon">♥</div>
+        </section>
+
+        <section class="section-heading">
+            <h2>Tim Konselor TEL-CARE</h2>
+            <p>{{ counselors|length }} konselor tersedia.</p>
+        </section>
+
+        <div class="counselor-directory-grid">
+
+            {% for item in counselors %}
+
+            <article class="counselor-directory-card">
+
+                <div class="counselor-avatar">
+                    {{ item.full_name[0]|upper }}
+                </div>
+
+                <div class="counselor-directory-info">
+
+                    <h3>{{ item.full_name }}</h3>
+
+                    <span class="specialization-tag">
+                        {{ item.specialization }}
+                    </span>
+
+                    {% if item.bio %}
+                    <p>{{ item.bio }}</p>
+                    {% else %}
+                    <p>
+                        Konselor TEL-CARE dengan bidang
+                        pendampingan {{ item.specialization }}.
+                    </p>
+                    {% endif %}
+
+                </div>
+
+                <a href="{{ url_for('booking') }}" class="btn-primary">
+                    Lihat Jadwal
+                </a>
+
+            </article>
+
+            {% else %}
+
+            <div class="booking-empty">
+                <h3>Belum ada konselor</h3>
+                <p>Data konselor belum tersedia.</p>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </main>
+
+</div>
+
+{% endblock %}

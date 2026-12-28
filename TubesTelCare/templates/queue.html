@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}Manajemen Antrean | TEL-CARE{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-page">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-logo small">TC</div>
+            <div>
+                <h2>TEL-CARE</h2>
+                <span>Student Counseling</span>
+            </div>
+        </div>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('counselors') }}">Data Konselor</a>
+            <a href="{{ url_for('schedules') }}">Jadwal Konseling</a>
+            <a href="{{ url_for('admin_queue') }}" class="active">Manajemen Antrean</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="logout-link">Keluar</a>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">TEL-CARE ADMIN</span>
+                <h2>Manajemen Antrean</h2>
+            </div>
+            <div class="user-info">{{ session.full_name }}</div>
+        </header>
+
+        <section class="welcome-card">
+            <div>
+                <span class="welcome-label">QUEUE MANAGEMENT</span>
+                <h1>Antrean Konseling</h1>
+                <p>Pantau dan perbarui status layanan konseling mahasiswa.</p>
+            </div>
+            <div class="welcome-icon">⌁</div>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="section-heading">
+            <h2>Ringkasan Antrean</h2>
+            <p>Jumlah booking yang masih aktif diproses.</p>
+        </section>
+
+        <div class="service-grid">
+
+            <div class="service-card">
+                <span class="welcome-label">TOTAL ANTREAN AKTIF</span>
+                <h1>{{ bookings|length }}</h1>
+                <p>Booking menunggu dan diproses.</p>
+            </div>
+
+            <div class="service-card">
+                <span class="welcome-label">MENUNGGU</span>
+                <h1>{{ bookings|selectattr('status', 'equalto', 'Menunggu')|list|length }}</h1>
+                <p>Mahasiswa menunggu dipanggil.</p>
+            </div>
+
+            <div class="service-card">
+                <span class="welcome-label">SEDANG DIPROSES</span>
+                <h1>{{ bookings|selectattr('status', 'equalto', 'Diproses')|list|length }}</h1>
+                <p>Sesi konseling sedang berlangsung.</p>
+            </div>
+
+        </div>
+
+        <section class="section-heading">
+            <h2>Daftar Antrean</h2>
+            <p>Informasi jadwal dan status booking mahasiswa.</p>
+        </section>
+
+        <div class="queue-list">
+
+            {% for item in bookings %}
+
+            <div class="queue-item">
+
+                <div class="queue-number">
+                    <span>ANTREAN</span>
+                    <strong>{{ "%02d"|format(item.queue_number) }}</strong>
+                </div>
+
+                <div class="queue-details">
+                    <h3>{{ item.student_name }}</h3>
+
+                    <p>Konselor: {{ item.counselor_name }}</p>
+
+                    <p>
+                        {{ item.session_date | tanggal_indo }}
+                        · {{ item.start_time }} - {{ item.end_time }}
+                    </p>
+
+                    <p>{{ item.mode }} · {{ item.category }}</p>
+
+                    <span class="queue-status status-{{ item.status|lower }}">
+                        {{ item.status }}
+                    </span>
+                </div>
+
+                <div class="queue-actions">
+
+                    {% if item.status == "Menunggu" %}
+
+                    <form method="POST"
+                          action="{{ url_for('update_queue_status', booking_id=item.id) }}">
+
+                        <input type="hidden" name="status" value="Diproses">
+
+                        <button type="submit" class="btn-primary">
+                            Panggil Antrean
+                        </button>
+                    </form>
+
+                    <form method="POST"
+                          action="{{ url_for('update_queue_status', booking_id=item.id) }}"
+                          onsubmit="return confirm('Batalkan booking ini?')">
+
+                        <input type="hidden" name="status" value="Dibatalkan">
+
+                        <button type="submit" class="btn-cancel">
+                            Batalkan
+                        </button>
+                    </form>
+
+                    {% elif item.status == "Diproses" %}
+
+                    <form method="POST"
+                          action="{{ url_for('update_queue_status', booking_id=item.id) }}">
+
+                        <input type="hidden" name="status" value="Selesai">
+
+                        <button type="submit" class="btn-primary">
+                            Selesaikan Sesi
+                        </button>
+                    </form>
+
+                    <form method="POST"
+                          action="{{ url_for('update_queue_status', booking_id=item.id) }}"
+                          onsubmit="return confirm('Batalkan booking ini?')">
+
+                        <input type="hidden" name="status" value="Dibatalkan">
+
+                        <button type="submit" class="btn-cancel">
+                            Batalkan
+                        </button>
+                    </form>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            {% else %}
+
+            <div class="booking-empty">
+                <h3>Belum Ada Antrean</h3>
+                <p>Booking mahasiswa akan muncul di halaman ini.</p>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </main>
+
+</div>
+
+{% endblock %}

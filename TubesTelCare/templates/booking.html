@@ -1,0 +1,770 @@
+
+{% extends "base.html" %}
+
+{% block title %}Layanan Konseling | TEL-CARE{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-page">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-logo">TC</div>
+            <div>
+                <strong>TEL-CARE</strong>
+                <small>Student Counseling</small>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('dashboard') }}">
+                Dashboard
+            </a>
+
+            <a href="{{ url_for('booking') }}" class="active">
+                Layanan Konseling
+            </a>
+
+            <a href="{{ url_for('my_bookings') }}">
+                Jadwal Saya
+            </a>
+
+            <a href="{{ url_for('history') }}">
+                Riwayat
+            </a>
+
+            <a href="{{ url_for('profile') }}">
+                Profil
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="dashboard-content">
+
+        <!-- HEADER -->
+        <section class="page-header">
+            <div>
+                <span class="section-eyebrow">TEL-CARE SERVICES</span>
+                <h1>Layanan Konseling</h1>
+                <p>
+                    Temukan konselor yang tepat dan jadwalkan
+                    sesi konseling sesuai kebutuhanmu.
+                </p>
+            </div>
+        </section>
+
+        <!-- PILIH TANGGAL -->
+        <section class="booking-section">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-eyebrow">STEP 1</span>
+                    <h2>Pilih Tanggal Konseling</h2>
+                    <p>
+                        Tentukan tanggal terlebih dahulu untuk
+                        melihat konselor yang tersedia.
+                    </p>
+                </div>
+            </div>
+
+            <div class="service-card">
+                <form method="GET" action="{{ url_for('booking') }}"
+                      class="date-selection-form">
+
+                    <div class="form-group">
+                        <label for="selected_date">
+                            Tanggal Konseling
+                        </label>
+
+                        <input
+                            type="date"
+                            id="selected_date"
+                            name="selected_date"
+                            min="{{ today }}"
+                            value="{{ selected_date }}"
+                            required
+                        >
+                    </div>
+
+                    {% if selected_mode %}
+                        <input
+                            type="hidden"
+                            name="mode"
+                            value="{{ selected_mode }}"
+                        >
+                    {% endif %}
+
+                    <button type="submit" class="btn-primary">
+                        Cari Konselor
+                    </button>
+
+                </form>
+            </div>
+
+        </section>
+
+        <!-- PILIH MODE -->
+        <section class="booking-section">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-eyebrow">STEP 2</span>
+                    <h2>Pilih Metode Konseling</h2>
+                    <p>
+                        Kamu dapat memilih konseling secara online
+                        maupun bertemu langsung.
+                    </p>
+                </div>
+            </div>
+
+            <div class="mode-selection">
+
+                <a
+                    href="{{ url_for('booking', mode='Online', selected_date=selected_date) }}"
+                    class="mode-card {% if selected_mode == 'Online' %}selected{% endif %}"
+                >
+                    <div class="mode-icon">◎</div>
+                    <h3>Konseling Online</h3>
+                    <p>
+                        Konseling secara daring dari tempat
+                        yang nyaman untukmu.
+                    </p>
+                    <span>
+                        {% if selected_mode == 'Online' %}
+                            Mode Dipilih ✓
+                        {% else %}
+                            Pilih Online →
+                        {% endif %}
+                    </span>
+                </a>
+
+                <a
+                    href="{{ url_for('booking', mode='Offline', selected_date=selected_date) }}"
+                    class="mode-card {% if selected_mode == 'Offline' %}selected{% endif %}"
+                >
+                    <div class="mode-icon">⌖</div>
+                    <h3>Konseling Offline</h3>
+                    <p>
+                        Bertemu langsung dengan konselor
+                        di lokasi layanan.
+                    </p>
+                    <span>
+                        {% if selected_mode == 'Offline' %}
+                            Mode Dipilih ✓
+                        {% else %}
+                            Pilih Offline →
+                        {% endif %}
+                    </span>
+                </a>
+
+            </div>
+
+            {% if selected_mode %}
+                <div class="filter-information">
+                    Menampilkan jadwal:
+                    <strong>{{ selected_mode }}</strong>
+
+                    <a href="{{ url_for('booking', selected_date=selected_date) }}">
+                        Lihat Semua Mode
+                    </a>
+                </div>
+            {% endif %}
+
+        </section>
+
+        <!-- DAFTAR KONSELOR -->
+        <section class="booking-section">
+
+            <div class="section-heading">
+                <div>
+                    <span class="section-eyebrow">STEP 3</span>
+                    <h2>Konselor yang Tersedia</h2>
+
+                    {% if selected_date %}
+                        <p>
+                            Jadwal konseling tanggal
+                            <strong>{{ selected_date | tanggal_indo }}</strong>.
+                        </p>
+                    {% else %}
+                        <p>
+                            Pilih tanggal untuk melihat daftar konselor.
+                        </p>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% if not selected_date %}
+
+                <div class="booking-empty">
+                    <div class="empty-symbol">▣</div>
+                    <h3>Pilih Tanggal Konseling</h3>
+                    <p>
+                        Silakan pilih tanggal terlebih dahulu.
+                        Kami akan menampilkan konselor yang tersedia
+                        pada tanggal tersebut.
+                    </p>
+                </div>
+
+            {% elif schedules %}
+
+                {% for counselor_group in schedules | groupby('full_name') %}
+
+                    <div class="counselor-schedule-card">
+
+                        <div class="counselor-card-header">
+                            <div class="counselor-avatar">
+                                {{ counselor_group.grouper[0] | upper }}
+                            </div>
+
+                            <div>
+                                <h3>{{ counselor_group.grouper }}</h3>
+                                <p>
+                                    {{ counselor_group.list[0].specialization }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="counselor-session-info">
+
+                            {% for item in counselor_group.list %}
+
+                                <div class="session-item">
+
+                                    <div class="session-details">
+                                        <span class="session-mode">
+                                            {{ item.mode }}
+                                        </span>
+
+                                        <strong>
+                                            {{ item.start_time }} –
+                                            {{ item.end_time }}
+                                        </strong>
+
+                                        <small>
+                                            Sisa kapasitas:
+                                            {{ item.remaining }}
+                                        </small>
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        class="booking-button"
+                                        data-id="{{ item.id }}"
+                                        data-counselor="{{ item.full_name }}"
+                                        data-date="{{ item.session_date }}"
+                                        data-start="{{ item.start_time }}"
+                                        data-end="{{ item.end_time }}"
+                                        data-mode="{{ item.mode }}"
+                                    >
+                                        Pilih Jam
+                                    </button>
+
+                                </div>
+
+                            {% endfor %}
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="booking-empty">
+                    <div class="empty-symbol">▣</div>
+
+                    <h3>Belum Ada Jadwal Tersedia</h3>
+
+                    <p>
+                        Saat ini belum ada jadwal konseling untuk
+                        pilihanmu. Silakan periksa kembali nanti.
+                    </p>
+
+                    <a
+                        href="{{ url_for('booking', selected_date=selected_date) }}"
+                        class="empty-link"
+                    >
+                        Lihat Semua Jadwal
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+
+<!-- MODAL BOOKING -->
+<div id="bookingModal" class="booking-modal">
+
+    <div class="booking-modal-content">
+
+        <button
+            type="button"
+            class="modal-close"
+            id="closeBookingModal"
+        >
+            &times;
+        </button>
+
+        <div class="modal-heading">
+            <span class="section-eyebrow">TEL-CARE</span>
+            <h2>Konfirmasi Konseling</h2>
+            <p>Lengkapi informasi berikut untuk melanjutkan booking.</p>
+        </div>
+
+        <div class="selected-schedule-info">
+
+            <div>
+                <small>Konselor</small>
+                <strong id="modalCounselor">-</strong>
+            </div>
+
+            <div>
+                <small>Tanggal</small>
+                <strong id="modalDate">-</strong>
+            </div>
+
+            <div>
+                <small>Waktu</small>
+                <strong id="modalTime">-</strong>
+            </div>
+
+            <div>
+                <small>Metode</small>
+                <strong id="modalMode">-</strong>
+            </div>
+
+        </div>
+
+        <form
+            method="POST"
+            action="{{ url_for('booking') }}"
+            id="bookingForm"
+        >
+
+            <input
+                type="hidden"
+                name="schedule_id"
+                id="modalScheduleId"
+            >
+
+            <div class="form-group">
+                <label for="category">
+                    Kategori Konseling
+                </label>
+
+                <select name="category" id="category" required>
+                    <option value="">Pilih kategori</option>
+                    <option value="Akademik">Akademik</option>
+                    <option value="Keluarga">Keluarga</option>
+                    <option value="Relasi">Relasi</option>
+                    <option value="Pengembangan Diri">
+                        Pengembangan Diri
+                    </option>
+                    <option value="Karier">Karier</option>
+                    <option value="Lainnya">Lainnya</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="description">
+                    Ceritakan hal yang ingin kamu konsultasikan
+                </label>
+
+                <textarea
+                    name="description"
+                    id="description"
+                    rows="5"
+                    maxlength="1000"
+                    placeholder="Tuliskan ceritamu di sini..."
+                    required
+                ></textarea>
+
+                <small>
+                    Maksimal 1000 karakter.
+                    Informasi ini bersifat pribadi.
+                </small>
+            </div>
+
+            <button type="submit" class="btn-primary">
+                Konfirmasi Booking
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+<style>
+.booking-section {
+    margin-bottom: 35px;
+}
+
+.section-eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    color: #b51225;
+}
+
+.section-heading {
+    margin-bottom: 18px;
+}
+
+.section-heading h2 {
+    margin: 7px 0;
+}
+
+.service-card,
+.counselor-schedule-card {
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 14px;
+    padding: 22px;
+    margin-bottom: 18px;
+}
+
+.date-selection-form {
+    display: flex;
+    align-items: end;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 18px;
+    flex: 1;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea,
+.date-selection-form input {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 9px;
+    font: inherit;
+    box-sizing: border-box;
+}
+
+.date-selection-form .form-group {
+    margin: 0;
+    min-width: 220px;
+}
+
+.btn-primary {
+    border: none;
+    border-radius: 9px;
+    padding: 13px 20px;
+    background: #b51225;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.mode-selection {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.mode-card {
+    display: block;
+    padding: 22px;
+    border: 1px solid #eee;
+    border-radius: 14px;
+    background: white;
+    color: inherit;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.mode-card:hover,
+.mode-card.selected {
+    border-color: #b51225;
+    background: #fff8f8;
+}
+
+.mode-icon {
+    font-size: 28px;
+    color: #b51225;
+}
+
+.mode-card h3 {
+    margin-bottom: 8px;
+}
+
+.mode-card span {
+    color: #b51225;
+    font-weight: 600;
+}
+
+.filter-information {
+    margin-top: 15px;
+    font-size: 14px;
+}
+
+.filter-information a {
+    margin-left: 10px;
+    color: #b51225;
+}
+
+.counselor-schedule-card {
+    margin-bottom: 20px;
+}
+
+.counselor-card-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #eee;
+}
+
+.counselor-avatar {
+    width: 48px;
+    height: 48px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #fff0f1;
+    color: #b51225;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.counselor-card-header h3 {
+    margin: 0 0 5px;
+}
+
+.counselor-card-header p {
+    margin: 0;
+    color: #777;
+    font-size: 13px;
+}
+
+.counselor-session-info {
+    padding-top: 10px;
+}
+
+.session-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 14px 0;
+    border-bottom: 1px solid #f0f0f0;
+}
+
+.session-item:last-child {
+    border-bottom: none;
+}
+
+.session-details {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.session-mode {
+    font-size: 11px;
+    color: #b51225;
+    font-weight: 700;
+}
+
+.session-details small {
+    color: #777;
+}
+
+.booking-button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #b51225;
+    color: white;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.booking-empty {
+    text-align: center;
+    padding: 45px 20px;
+    background: white;
+    border: 1px dashed #ddd;
+    border-radius: 14px;
+}
+
+.empty-symbol {
+    font-size: 35px;
+    color: #b51225;
+    margin-bottom: 12px;
+}
+
+.empty-link {
+    display: inline-block;
+    margin-top: 12px;
+    color: #b51225;
+    font-weight: 600;
+}
+
+.booking-modal {
+    display: none;
+    position: fixed;
+    z-index: 9999;
+    inset: 0;
+    background: rgba(0, 0, 0, .5);
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    overflow-y: auto;
+}
+
+.booking-modal.show {
+    display: flex;
+}
+
+.booking-modal-content {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 28px;
+    border-radius: 16px;
+    background: white;
+    box-sizing: border-box;
+}
+
+.modal-close {
+    position: absolute;
+    top: 12px;
+    right: 18px;
+    border: none;
+    background: none;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.modal-heading {
+    margin-bottom: 20px;
+}
+
+.selected-schedule-info {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 14px;
+    padding: 16px;
+    background: #fff7f7;
+    border-radius: 10px;
+    margin-bottom: 22px;
+}
+
+.selected-schedule-info div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.selected-schedule-info small {
+    color: #777;
+}
+
+.booking-modal-content textarea {
+    resize: vertical;
+}
+
+.booking-modal-content form > button {
+    width: 100%;
+}
+
+@media (max-width: 700px) {
+    .mode-selection {
+        grid-template-columns: 1fr;
+    }
+
+    .date-selection-form {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .session-item {
+        align-items: flex-start;
+    }
+
+    .booking-modal-content {
+        padding: 22px 17px;
+    }
+}
+</style>
+
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const modal = document.getElementById("bookingModal");
+    const closeButton = document.getElementById("closeBookingModal");
+    const bookingButtons = document.querySelectorAll(".booking-button");
+
+    const scheduleId = document.getElementById("modalScheduleId");
+    const counselor = document.getElementById("modalCounselor");
+    const selectedDate = document.getElementById("modalDate");
+    const selectedTime = document.getElementById("modalTime");
+    const selectedMode = document.getElementById("modalMode");
+
+    function openModal(button) {
+
+        scheduleId.value = button.dataset.id;
+        counselor.textContent = button.dataset.counselor;
+        selectedDate.textContent = button.dataset.date;
+        selectedTime.textContent =
+            button.dataset.start + " - " + button.dataset.end;
+        selectedMode.textContent = button.dataset.mode;
+
+        modal.classList.add("show");
+    }
+
+    function closeModal() {
+        modal.classList.remove("show");
+    }
+
+    bookingButtons.forEach(function (button) {
+        button.addEventListener("click", function () {
+            openModal(button);
+        });
+    });
+
+    closeButton.addEventListener("click", closeModal);
+
+    modal.addEventListener("click", function (event) {
+        if (event.target === modal) {
+            closeModal();
+        }
+    });
+
+    document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+            closeModal();
+        }
+    });
+
+});
+</script>
+
+{% endblock %}

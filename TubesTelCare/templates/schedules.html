@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}Jadwal Konseling | TEL-CARE{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-page">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-logo small">TC</div>
+            <div>
+                <h2>TEL-CARE</h2>
+                <span>Student Counseling</span>
+            </div>
+        </div>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('counselors') }}">Data Konselor</a>
+            <a href="{{ url_for('schedules') }}" class="active">Jadwal Konseling</a>
+            <a href="{{ url_for('admin_queue') }}">Antrean</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="logout-link">Keluar</a>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">TEL-CARE MANAGEMENT</span>
+                <h2>Jadwal Konseling</h2>
+            </div>
+            <div class="user-info">{{ session.full_name }}</div>
+        </header>
+
+        <section class="welcome-card">
+            <div>
+                <span class="welcome-label">SCHEDULE MANAGEMENT</span>
+                <h1>Kelola Ketersediaan Konselor</h1>
+                <p>
+                    Atur rentang waktu layanan konseling.
+                    Sistem akan membaginya menjadi sesi berdurasi satu jam.
+                </p>
+            </div>
+            <div class="welcome-icon">♥</div>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="section-heading">
+            <h2>Tambah Ketersediaan Konselor</h2>
+            <p>
+                Masukkan jam mulai dan selesai. Setiap sesi berlangsung
+                selama satu jam.
+            </p>
+        </section>
+
+        <div class="service-card">
+
+            <form method="POST" action="{{ url_for('add_schedule') }}">
+
+                <label>Pilih konselor</label>
+                <select name="counselor_id" required>
+                    <option value="">Pilih konselor</option>
+                    {% for counselor in counselors %}
+                    <option value="{{ counselor.id }}">
+                        {{ counselor.full_name }}
+                    </option>
+                    {% endfor %}
+                </select>
+
+                <label>Tanggal konseling</label>
+                <input
+                    type="date"
+                    name="session_date"
+                    min="{{ today }}"
+                    required
+                >
+
+                <label>Jam mulai ketersediaan</label>
+                <input
+                    type="time"
+                    name="start_time"
+                    required
+                >
+
+                <label>Jam selesai ketersediaan</label>
+                <input
+                    type="time"
+                    name="end_time"
+                    required
+                >
+
+                <label>Jenis layanan</label>
+                <select name="mode" required>
+                    <option value="">Pilih layanan</option>
+                    <option value="Online">Online</option>
+                    <option value="Offline">Offline</option>
+                </select>
+
+                <label>Kapasitas mahasiswa per sesi</label>
+                <input
+                    type="number"
+                    name="capacity"
+                    min="1"
+                    max="100"
+                    value="3"
+                    required
+                >
+
+                <button type="submit" class="btn-primary">
+                    + Tambahkan Ketersediaan
+                </button>
+
+            </form>
+
+            <div style="margin-top:20px; padding:16px; background:#f8f4f5; border-radius:12px;">
+                <strong>Contoh pembagian jadwal</strong>
+                <p style="margin-top:8px;">
+                    Jika ketersediaan diatur pukul 09.00–12.00,
+                    sistem akan membuat:
+                </p>
+                <ul>
+                    <li>09.00–10.00</li>
+                    <li>10.00–11.00</li>
+                    <li>11.00–12.00</li>
+                </ul>
+                <p>
+                    Kapasitas yang diisi berlaku untuk setiap sesi satu jam.
+                </p>
+            </div>
+
+        </div>
+
+        <section class="section-heading">
+            <h2>Daftar Jadwal Aktif</h2>
+            <p>{{ schedules|length }} sesi tersedia.</p>
+        </section>
+
+        <div class="service-grid">
+
+            {% for schedule in schedules %}
+
+            <div class="service-card">
+
+                <div class="service-icon">
+                    {{ schedule.mode|upper }}
+                </div>
+
+                <h3>{{ schedule.full_name }}</h3>
+
+                <p>
+                    <strong>Tanggal:</strong>
+                    {{ schedule.session_date }}
+                </p>
+
+                <p>
+                    <strong>Waktu:</strong>
+                    {{ schedule.start_time }} – {{ schedule.end_time }}
+                </p>
+
+                <p>
+                    <strong>Kapasitas:</strong>
+                    {{ schedule.capacity }} mahasiswa
+                </p>
+
+                <form
+                    method="POST"
+                    action="{{ url_for('delete_schedule', schedule_id=schedule.id) }}"
+                    onsubmit="return confirm('Yakin ingin menonaktifkan jadwal ini?')"
+                >
+                    <button
+                        type="submit"
+                        class="btn-primary"
+                        style="background:#777; margin-top:10px;"
+                    >
+                        Nonaktifkan Jadwal
+                    </button>
+                </form>
+
+            </div>
+
+            {% else %}
+
+            <div class="service-card">
+                <h3>Belum ada jadwal</h3>
+                <p>
+                    Tambahkan ketersediaan konselor melalui formulir di atas.
+                </p>
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </main>
+</div>
+
+{% endblock %}

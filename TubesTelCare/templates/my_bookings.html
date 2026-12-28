@@ -1,0 +1,175 @@
+
+{% extends "base.html" %}
+
+{% block title %}Jadwal Saya | TEL-CARE{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-logo">TC</div>
+            <div>
+                <h2>TEL-CARE</h2>
+                <p>Student Counseling</p>
+            </div>
+        </div>
+
+        <nav class="sidebar-menu">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('booking') }}">Layanan Konseling</a>
+            <a href="{{ url_for('my_bookings') }}" class="active">Jadwal Saya</a>
+            <a href="{{ url_for('history') }}">Riwayat</a>
+            <a href="{{ url_for('profile') }}">Profil</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('logout') }}">Keluar</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="page-header">
+            <div>
+                <p class="eyebrow">STUDENT COUNSELING SERVICE</p>
+                <h1>Jadwal Saya</h1>
+                <p>Kelola dan pantau jadwal konselingmu.</p>
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="booking-intro">
+            <div>
+                <span class="intro-label">YOUR WELLBEING MATTERS</span>
+                <h2>Satu langkah kecil untuk dirimu.</h2>
+                <p>
+                    Pantau jadwal konseling yang telah kamu daftarkan
+                    melalui TEL-CARE.
+                </p>
+            </div>
+            <div class="intro-symbol">♥</div>
+        </section>
+
+        <section class="booking-section">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Booking Aktif</h2>
+                    <p>Daftar jadwal konseling yang sedang menunggu.</p>
+                </div>
+
+                <a href="{{ url_for('booking') }}" class="reset-filter">
+                    + Booking Baru
+                </a>
+            </div>
+
+            {% if bookings %}
+
+                <div class="my-booking-list">
+
+                    {% for item in bookings %}
+
+                        <article class="my-booking-card">
+
+                            <div class="my-booking-header">
+                                <span class="mode-badge">
+                                    {{ item.mode }}
+                                </span>
+
+                                <span class="status-waiting">
+                                    ● {{ item.status }}
+                                </span>
+                            </div>
+
+                            <div class="queue-display">
+                                <span>NOMOR ANTREAN</span>
+                                <strong>
+                                    {{ "%03d"|format(item.queue_number) }}
+                                </strong>
+                            </div>
+
+                            <div class="booking-information">
+
+                                <h3>{{ item.counselor_name }}</h3>
+
+                                <div class="booking-info-grid">
+
+                                    <div>
+                                        <span>Tanggal</span>
+                                        <strong>{{ item.session_date }}</strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Waktu</span>
+                                        <strong>
+                                            {{ item.start_time }} – {{ item.end_time }}
+                                        </strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Kategori</span>
+                                        <strong>{{ item.category }}</strong>
+                                    </div>
+
+                                    <div>
+                                        <span>Nomor Booking</span>
+                                        <strong>#{{ item.id }}</strong>
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                            <div class="booking-actions">
+
+                                <form
+                                    method="POST"
+                                    action="{{ url_for('cancel_booking', booking_id=item.id) }}"
+                                    onsubmit="return confirm('Yakin ingin membatalkan booking ini?')">
+
+                                    <button type="submit" class="btn-cancel">
+                                        Batalkan Booking
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-state">
+                    <div class="empty-icon">▣</div>
+                    <h3>Belum Ada Jadwal Konseling</h3>
+                    <p>
+                        Kamu belum memiliki booking aktif.
+                        Silakan pilih jadwal konseling terlebih dahulu.
+                    </p>
+
+                    <a href="{{ url_for('booking') }}" class="btn-primary empty-button">
+                        Cari Jadwal Konseling
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+</div>
+
+{% endblock %}

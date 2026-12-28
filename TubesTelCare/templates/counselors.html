@@ -1,0 +1,233 @@
+
+{% extends "base.html" %}
+
+{% block title %}Manajemen Konselor | TEL-CARE{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-page">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-logo small">TC</div>
+            <div>
+                <h2>TEL-CARE</h2>
+                <span>Student Counseling</span>
+            </div>
+        </div>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('counselors') }}" class="active">Data Konselor</a>
+            <a href="{{ url_for('schedules') }}">Jadwal Konseling</a>
+            <a href="{{ url_for('admin_queue') }}">Antrean</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="logout-link">Keluar</a>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">TEL-CARE MANAGEMENT</span>
+                <h2>Manajemen Konselor</h2>
+            </div>
+            <div class="user-info">{{ session.full_name }}</div>
+        </header>
+
+        <section class="welcome-card">
+            <div>
+                <span class="welcome-label">COUNSELOR MANAGEMENT</span>
+                <h1>Kelola Konselor</h1>
+                <p>Kelola informasi dan akun login konselor TEL-CARE.</p>
+            </div>
+            <div class="welcome-icon">♥</div>
+        </section>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <!-- TAMBAH KONSELOR -->
+        <section class="section-heading">
+            <h2>Tambah Konselor</h2>
+            <p>Data konselor dan akun login dibuat sekaligus.</p>
+        </section>
+
+        <div class="service-card">
+            <form method="POST" action="{{ url_for('add_counselor') }}">
+
+                <label>Nama lengkap dan gelar</label>
+                <input type="text" name="full_name"
+                       placeholder="Nama Konselor, S.Psi., M.Psi."
+                       required>
+
+                <label>Spesialisasi</label>
+                <select name="specialization" required>
+                    <option value="">Pilih spesialisasi</option>
+                    <option>Akademik dan Stres</option>
+                    <option>Keluarga dan Relasi</option>
+                    <option>Pengembangan Diri</option>
+                    <option>Karier dan Masa Depan</option>
+                    <option>Lainnya</option>
+                </select>
+
+                <label>Deskripsi singkat</label>
+                <input type="text" name="bio"
+                       placeholder="Deskripsi singkat konselor">
+
+                <hr style="margin:20px 0; border:0; border-top:1px solid #eee;">
+
+                <h3>Informasi Akun Login</h3>
+
+                <label>Username</label>
+                <input type="text" name="username"
+                       placeholder="Username konselor" required>
+
+                <label>Password</label>
+                <input type="password" name="password"
+                       placeholder="Minimal 6 karakter"
+                       minlength="6" required>
+
+                <button type="submit" class="btn-primary">
+                    + Tambahkan Konselor dan Akun
+                </button>
+            </form>
+        </div>
+
+        <!-- DAFTAR KONSELOR -->
+        <section class="section-heading">
+            <h2>Daftar Konselor</h2>
+            <p>{{ counselors|length }} konselor aktif terdaftar.</p>
+        </section>
+
+        <div class="service-grid">
+
+            {% for counselor in counselors %}
+
+            <div class="service-card">
+
+                <div class="service-icon">
+                    KONSELOR {{ "%02d"|format(loop.index) }}
+                </div>
+
+                <!-- EDIT PROFIL -->
+                <form method="POST"
+                      action="{{ url_for('edit_counselor', counselor_id=counselor.id) }}">
+
+                    <h3>Informasi Konselor</h3>
+
+                    <label>Nama konselor</label>
+                    <input type="text" name="full_name"
+                           value="{{ counselor.full_name }}" required>
+
+                    <label>Spesialisasi</label>
+                    <select name="specialization" required>
+                        {% for option in [
+                            "Akademik dan Stres",
+                            "Keluarga dan Relasi",
+                            "Pengembangan Diri",
+                            "Karier dan Masa Depan",
+                            "Lainnya"
+                        ] %}
+                        <option value="{{ option }}"
+                            {% if counselor.specialization == option %}selected{% endif %}>
+                            {{ option }}
+                        </option>
+                        {% endfor %}
+                    </select>
+
+                    <label>Deskripsi</label>
+                    <input type="text" name="bio"
+                           value="{{ counselor.bio or '' }}">
+
+                    <button type="submit" class="btn-primary">
+                        Simpan Profil
+                    </button>
+                </form>
+
+                <hr style="margin:20px 0; border:0; border-top:1px solid #eee;">
+
+                <!-- INFORMASI AKUN -->
+                <h3>Akun Login</h3>
+
+                {% if counselor.account_username %}
+
+                    <p style="margin:10px 0;">
+                        <strong>Username saat ini:</strong><br>
+                        {{ counselor.account_username }}
+                    </p>
+
+                    <!-- UBAH USERNAME -->
+                    <form method="POST"
+                          action="{{ url_for('update_counselor_username', counselor_id=counselor.id) }}">
+
+                        <label>Username baru</label>
+                        <input type="text" name="username"
+                               value="{{ counselor.account_username }}"
+                               minlength="3" required>
+
+                        <button type="submit" class="btn-primary">
+                            Ubah Username
+                        </button>
+                    </form>
+
+                    <!-- RESET PASSWORD -->
+                    <form method="POST"
+                          action="{{ url_for('reset_counselor_password', counselor_id=counselor.id) }}"
+                          style="margin-top:18px;">
+
+                        <label>Password baru</label>
+                        <input type="password" name="password"
+                               placeholder="Masukkan password baru"
+                               minlength="6" required>
+
+                        <label>Konfirmasi password</label>
+                        <input type="password" name="confirm_password"
+                               placeholder="Ulangi password baru"
+                               minlength="6" required>
+
+                        <button type="submit" class="btn-primary">
+                            Reset Password
+                        </button>
+                    </form>
+
+                {% else %}
+
+                    <p style="color:#b51225;">
+                        Belum memiliki akun login.
+                    </p>
+
+                {% endif %}
+
+                <!-- NONAKTIFKAN -->
+                <form method="POST"
+                      action="{{ url_for('delete_counselor', counselor_id=counselor.id) }}"
+                      onsubmit="return confirm('Nonaktifkan konselor ini?')">
+
+                    <button type="submit"
+                            class="btn-primary"
+                            style="background:#777; margin-top:20px;">
+                        Nonaktifkan Konselor
+                    </button>
+                </form>
+
+            </div>
+
+            {% else %}
+
+            <div class="service-card">
+                Belum ada konselor aktif.
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+    </main>
+</div>
+
+{% endblock %}

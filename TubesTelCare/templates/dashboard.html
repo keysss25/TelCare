@@ -1,0 +1,413 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | TEL-CARE{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-page">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-logo small">TC</div>
+            <div>
+                <h2>TEL-CARE</h2>
+                <span>Student Counseling</span>
+            </div>
+        </div>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}" class="active">
+                Dashboard
+            </a>
+
+            {% if session.role == "admin" %}
+            <a href="{{ url_for('counselors') }}">Data Konselor</a>
+            <a href="{{ url_for('schedules') }}">Jadwal Konseling</a>
+            {% endif %}
+
+            {% if session.role == "student" %}
+            <a href="{{ url_for('booking') }}">Layanan Konseling</a>
+            <a href="{{ url_for('counselor_directory') }}">Daftar Konselor</a>
+            {% endif %}
+
+            {% if session.role == "student" %}
+            <a href="{{ url_for('my_bookings') }}">Jadwal Saya</a>
+            <a href="{{ url_for('history') }}">Riwayat</a>
+            {% elif session.role == "counselor" %}
+            <a href="{{ url_for('counselor_schedule') }}">Jadwal Saya</a>
+            {% endif %}
+
+            <a href="{{ url_for('profile') }}">Profil</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="logout-link">
+            Keluar
+        </a>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <span class="eyebrow">TEL-CARE PORTAL</span>
+                <h2>Dashboard</h2>
+            </div>
+
+            <div class="user-info">
+                {{ session.full_name }}
+            </div>
+        </header>
+
+        <section class="welcome-card">
+            <div>
+                <span class="welcome-label">WELCOME TO TEL-CARE</span>
+
+                <h1>Halo, {{ session.full_name }}!</h1>
+
+                <p>
+                    Setiap cerita berarti. Kamu tidak harus
+                    menghadapi semuanya sendirian.
+                </p>
+            </div>
+
+            <div class="welcome-icon">♥</div>
+        </section>
+
+        {% if session.role == "student" %}
+
+        <section class="section-heading">
+            <h2>Layanan Kami</h2>
+            <p>Pilih layanan konseling yang ingin kamu gunakan.</p>
+        </section>
+
+        <div class="service-grid">
+
+            <a href="{{ url_for('booking', mode='Online') }}"
+               class="service-card">
+
+                <div class="service-icon">01</div>
+
+                <h3>Konseling Online</h3>
+
+                <p>
+                    Konsultasi bersama konselor melalui
+                    layanan daring.
+                </p>
+
+                <span class="coming-soon">
+                    Pilih layanan →
+                </span>
+
+            </a>
+
+            <a href="{{ url_for('booking', mode='Offline') }}"
+               class="service-card">
+
+                <div class="service-icon">02</div>
+
+                <h3>Konseling Offline</h3>
+
+                <p>
+                    Bertemu langsung dengan konselor
+                    sesuai jadwal yang tersedia.
+                </p>
+
+                <span class="coming-soon">
+                    Pilih layanan →
+                </span>
+
+            </a>
+
+        </div>
+
+        <section class="section-heading">
+            <h2>Akses Cepat</h2>
+            <p>Kelola aktivitas konseling kamu.</p>
+        </section>
+
+        <div class="service-grid">
+
+            <a href="{{ url_for('my_bookings') }}"
+               class="service-card">
+
+                <div class="service-icon">03</div>
+
+                <h3>Jadwal Saya</h3>
+
+                <p>
+                    Lihat jadwal dan nomor antrean
+                    konseling yang sudah kamu pesan.
+                </p>
+
+                <span class="coming-soon">Lihat jadwal →</span>
+
+            </a>
+
+            <a href="{{ url_for('history') }}"
+               class="service-card">
+
+                <div class="service-icon">04</div>
+
+                <h3>Riwayat Konseling</h3>
+
+                <p>
+                    Lihat riwayat pemesanan dan status
+                    layanan konseling.
+                </p>
+
+                <span class="coming-soon">Lihat riwayat →</span>
+
+            </a>
+
+        </div>
+
+        {% elif session.role == "admin" %}
+
+        <section class="section-heading">
+            <h2>Administrator</h2>
+            <p>Kelola layanan TEL-CARE melalui dashboard ini.</p>
+        </section>
+
+        <div class="service-grid">
+
+            <a href="{{ url_for('counselors') }}"
+               class="service-card">
+
+                <div class="service-icon">01</div>
+
+                <h3>Data Konselor</h3>
+
+                <p>
+                    Kelola informasi dan spesialisasi
+                    konselor TEL-CARE.
+                </p>
+
+                <span class="coming-soon">Kelola konselor →</span>
+
+            </a>
+
+            <a href="{{ url_for('schedules') }}"
+               class="service-card">
+
+                <div class="service-icon">02</div>
+
+                <h3>Jadwal Konseling</h3>
+
+                <p>
+                    Atur jadwal, jenis layanan,
+                    dan kapasitas konseling.
+                </p>
+
+                <span class="coming-soon">Kelola jadwal →</span>
+
+            </a>
+
+            <a href="/admin/queue"
+               class="service-card">
+
+                <div class="service-icon">03</div>
+
+                <h3>Manajemen Antrean</h3>
+
+                <p>
+                    Pantau nomor antrean dan
+                    perbarui status layanan.
+                </p>
+
+                <span class="coming-soon">Kelola antrean →</span>
+
+            </a>
+
+        </div>
+
+        
+        {% elif session.role == "counselor" %}
+
+        <section class="section-heading">
+            <div>
+                <h2>Ringkasan Aktivitas Hari Ini</h2>
+                <p>Pantau aktivitas konseling yang menjadi tanggung jawab Anda.</p>
+            </div>
+        </section>
+
+        <div class="service-grid counselor-dashboard-stats">
+
+            <div class="service-card">
+                <div class="service-icon">01</div>
+                {% set summary = summary|default({}, true) %}
+                <h3>{{ summary.total_patients or 0 }}</h3>
+                <p>Total pasien hari ini</p>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">02</div>
+                <h3>{{ summary.waiting or 0 }}</h3>
+                <p>Pasien menunggu</p>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">03</div>
+                <h3>{{ summary.processing or 0 }}</h3>
+                <p>Sedang diproses</p>
+            </div>
+
+            <div class="service-card">
+                <div class="service-icon">04</div>
+                <h3>{{ summary.completed or 0 }}</h3>
+                <p>Sesi selesai</p>
+            </div>
+
+        </div>
+
+        <section class="section-heading">
+            <div>
+                <h2>Jadwal Berikutnya</h2>
+                <p>Sesi konseling terdekat yang ditugaskan kepada Anda.</p>
+            </div>
+        </section>
+
+        {% if next_schedule %}
+
+        <div class="service-card counselor-next-schedule">
+
+            <div class="schedule-top">
+                <span class="mode-badge">
+                    {{ next_schedule.mode }}
+                </span>
+
+                <span class="capacity-badge">
+                    {{ next_schedule.total_patients }}/{{ next_schedule.capacity }} pasien
+                </span>
+            </div>
+
+            <h3>
+                {{ next_schedule.session_date }}
+            </h3>
+
+            <p>
+                {{ next_schedule.start_time }}
+                - {{ next_schedule.end_time }}
+            </p>
+
+            <a href="{{ url_for('counselor_schedule') }}"
+               class="coming-soon">
+                Lihat detail jadwal →
+            </a>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            <div class="empty-icon">◷</div>
+            <h3>Belum Ada Jadwal Mendatang</h3>
+            <p>Jadwal konseling berikutnya akan muncul di sini.</p>
+        </div>
+
+        {% endif %}
+
+        <section class="section-heading">
+            <div>
+                <h2>Antrean Pasien Hari Ini</h2>
+                <p>Lima pasien terbaru yang terdaftar pada jadwal Anda.</p>
+            </div>
+
+            <a href="{{ url_for('counselor_schedule') }}"
+               class="service-link">
+                Lihat semua →
+            </a>
+        </section>
+
+        {% if today_queue %}
+
+        <div class="queue-list">
+
+            {% for patient in today_queue %}
+
+            <div class="queue-item">
+
+                <div class="queue-number">
+                    <span>ANTREAN</span>
+                    <strong>{{ patient.queue_number }}</strong>
+                </div>
+
+                <div class="queue-details">
+
+                    <h3>{{ patient.student_name }}</h3>
+
+                    <p>
+                        Kategori: {{ patient.category }}
+                    </p>
+
+                    <p>
+                        Jadwal: {{ patient.start_time }}
+                        - {{ patient.end_time }}
+                    </p>
+
+                    <p>
+                        Layanan: {{ patient.mode }}
+                    </p>
+
+                    <span class="queue-status
+                        {% if patient.status == 'Menunggu' %}status-menunggu
+                        {% elif patient.status == 'Diproses' %}status-diproses
+                        {% elif patient.status == 'Selesai' %}status-selesai
+                        {% endif %}">
+                        {{ patient.status }}
+                    </span>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="empty-state">
+            <div class="empty-icon">♧</div>
+            <h3>Belum Ada Antrean Hari Ini</h3>
+            <p>Pasien yang mendaftar pada jadwal Anda akan muncul di sini.</p>
+        </div>
+
+        {% endif %}
+
+        <section class="section-heading">
+            <div>
+                <h2>Kelola Aktivitas</h2>
+                <p>Akses jadwal dan informasi pasien Anda.</p>
+            </div>
+        </section>
+
+        <div class="service-grid">
+
+            <a href="{{ url_for('counselor_schedule') }}"
+               class="service-card">
+
+                <div class="service-icon">05</div>
+
+                <h3>Jadwal Saya</h3>
+
+                <p>
+                    Lihat seluruh jadwal, data pasien,
+                    cerita pasien, dan antrean setiap sesi.
+                </p>
+
+                <span class="coming-soon">
+                    Buka jadwal →
+                </span>
+
+            </a>
+
+        </div>
+
+        {% endif %}
+
+    </main>
+
+</div>
+
+{% endblock %}

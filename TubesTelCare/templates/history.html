@@ -1,0 +1,253 @@
+
+{% extends "base.html" %}
+
+{% block title %}Riwayat Konseling | TEL-CARE{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-layout">
+
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <div class="brand-logo">TC</div>
+            <div>
+                <h3>TEL-CARE</h3>
+                <small>Your Wellbeing Matters</small>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('counselor_directory') }}">Layanan Konseling</a>
+            <a href="{{ url_for('my_bookings') }}">Jadwal Saya</a>
+            <a href="{{ url_for('history') }}" class="active">Riwayat</a>
+            <a href="{{ url_for('profile') }}">Profil</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="{{ url_for('logout') }}">Keluar</a>
+        </div>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <div class="page-header">
+            <div>
+                <p class="eyebrow">TEL-CARE STUDENT SERVICE</p>
+                <h1>Riwayat Konseling</h1>
+                <p>Daftar sesi konseling yang telah selesai atau dibatalkan.</p>
+            </div>
+        </div>
+
+        <section class="history-section">
+
+            {% if bookings %}
+
+                <div class="history-list">
+
+                    {% for booking in bookings %}
+
+                    <article class="history-card">
+
+                        <div class="history-card-top">
+                            <div>
+                                <span class="history-label">Konselor</span>
+                                <h3>{{ booking.counselor_name }}</h3>
+                            </div>
+
+                            {% if booking.status == 'Selesai' %}
+                                <span class="status-badge completed">
+                                    Selesai
+                                </span>
+                            {% else %}
+                                <span class="status-badge cancelled">
+                                    Dibatalkan
+                                </span>
+                            {% endif %}
+                        </div>
+
+                        <div class="history-details">
+
+                            <div>
+                                <span>Tanggal</span>
+                                <strong>{{ booking.session_date }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Waktu</span>
+                                <strong>
+                                    {{ booking.start_time }} - {{ booking.end_time }}
+                                </strong>
+                            </div>
+
+                            <div>
+                                <span>Metode</span>
+                                <strong>{{ booking.mode }}</strong>
+                            </div>
+
+                            <div>
+                                <span>Nomor Antrean</span>
+                                <strong>Q-{{ "%03d"|format(booking.queue_number) }}</strong>
+                            </div>
+
+                        </div>
+
+                        <div class="history-category">
+                            <span>Kategori Konseling</span>
+                            <strong>{{ booking.category }}</strong>
+                        </div>
+
+                    </article>
+
+                    {% endfor %}
+
+                </div>
+
+            {% else %}
+
+                <div class="empty-history">
+                    <div class="empty-icon">📋</div>
+                    <h3>Belum Ada Riwayat</h3>
+                    <p>
+                        Booking yang sudah selesai atau dibatalkan
+                        akan muncul di halaman ini.
+                    </p>
+
+                    <a href="{{ url_for('my_bookings') }}" class="history-button">
+                        Lihat Jadwal Saya
+                    </a>
+                </div>
+
+            {% endif %}
+
+        </section>
+
+    </main>
+
+</div>
+
+<style>
+.history-section {
+    margin-top: 28px;
+}
+
+.history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.history-card {
+    background: #fff;
+    border: 1px solid #e8e8e8;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.03);
+}
+
+.history-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.history-label,
+.history-details span,
+.history-category span {
+    display: block;
+    color: #888;
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.history-card h3 {
+    margin: 0;
+    color: #292929;
+    font-size: 19px;
+}
+
+.status-badge {
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-badge.completed {
+    color: #237747;
+    background: #e5f5eb;
+}
+
+.status-badge.cancelled {
+    color: #b51225;
+    background: #fdebed;
+}
+
+.history-details {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    padding: 18px 0;
+    border-top: 1px solid #eee;
+    border-bottom: 1px solid #eee;
+}
+
+.history-details strong,
+.history-category strong {
+    color: #333;
+    font-size: 14px;
+}
+
+.history-category {
+    padding-top: 17px;
+}
+
+.empty-history {
+    background: #fff;
+    border: 1px solid #eee;
+    border-radius: 16px;
+    padding: 55px 20px;
+    text-align: center;
+}
+
+.empty-icon {
+    font-size: 42px;
+    margin-bottom: 12px;
+}
+
+.empty-history h3 {
+    color: #292929;
+    margin-bottom: 8px;
+}
+
+.empty-history p {
+    color: #888;
+    font-size: 14px;
+    margin-bottom: 22px;
+}
+
+.history-button {
+    display: inline-block;
+    background: #b51225;
+    color: white;
+    padding: 11px 20px;
+    border-radius: 9px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+@media (max-width: 700px) {
+    .history-details {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .history-card {
+        padding: 18px;
+    }
+}
+</style>
+
+{% endblock %}

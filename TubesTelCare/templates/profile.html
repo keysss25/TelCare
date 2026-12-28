@@ -1,0 +1,187 @@
+
+{% extends "base.html" %}
+
+{% block title %}Profil Saya | TEL-CARE{% endblock %}
+
+{% block content %}
+
+
+<!-- PROFILE BANNER -->
+<div class="profile-banner">
+    <div class="profile-banner-content">
+        <span class="profile-label">TEL-CARE · MY PROFILE</span>
+        <h2>Profil Saya</h2>
+        <p>Kelola informasi akun dan identitasmu di TEL-CARE.</p>
+    </div>
+
+    <div class="profile-banner-icon">
+        <i class="fas fa-user"></i>
+    </div>
+
+    <div class="profile-decoration decoration-one"></div>
+    <div class="profile-decoration decoration-two"></div>
+</div>
+
+<style>
+.profile-banner {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 190px;
+    padding: 35px 40px;
+    margin-bottom: 30px;
+    border-radius: 18px;
+    background: linear-gradient(120deg, #B71C1C, #E53935);
+    color: white;
+}
+
+.profile-banner-content {
+    position: relative;
+    z-index: 2;
+}
+
+.profile-label {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+    color: #FFECEC;
+}
+
+.profile-banner h2 {
+    font-size: 30px;
+    font-weight: 750;
+    margin-bottom: 8px;
+    color: white;
+}
+
+.profile-banner p {
+    font-size: 14px;
+    margin: 0;
+    color: #FFE3E3;
+}
+
+.profile-banner-icon {
+    position: relative;
+    z-index: 2;
+    width: 85px;
+    height: 85px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: white;
+    color: #C62828;
+    border-radius: 50%;
+    font-size: 35px;
+    margin-right: 30px;
+    flex-shrink: 0;
+}
+
+.profile-decoration {
+    position: absolute;
+    border: 1px solid rgba(255,255,255,.16);
+    border-radius: 50%;
+}
+
+.decoration-one {
+    width: 230px;
+    height: 230px;
+    right: 80px;
+    top: -110px;
+}
+
+.decoration-two {
+    width: 170px;
+    height: 170px;
+    right: -40px;
+    bottom: -100px;
+}
+
+@media (max-width: 600px) {
+    .profile-banner {
+        padding: 25px;
+        min-height: 160px;
+    }
+
+    .profile-banner h2 {
+        font-size: 24px;
+    }
+
+    .profile-banner-icon {
+        width: 60px;
+        height: 60px;
+        font-size: 25px;
+        margin-right: 0;
+    }
+}
+</style>
+
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-4">
+
+            <h5 class="mb-4">Informasi Akun</h5>
+
+            <form method="POST" action="{{ url_for('profile') }}">
+
+                <div class="mb-3">
+                    <label class="form-label">Username</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        value="{{ user.username }}"
+                        readonly
+                    >
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Nama Lengkap</label>
+                    <input
+                        type="text"
+                        name="full_name"
+                        class="form-control"
+                        value="{{ user.full_name }}"
+                        required
+                    >
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label">Role Akun</label>
+                    <input
+                        type="text"
+                        class="form-control"
+                        value="{{ user.role|capitalize }}"
+                        readonly
+                    >
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Simpan Perubahan
+                </button>
+
+                <a href="{{ url_for('dashboard') }}"
+                   class="btn btn-secondary">
+                    Kembali
+                </a>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

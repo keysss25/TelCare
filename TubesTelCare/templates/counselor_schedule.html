@@ -1,0 +1,166 @@
+
+{% extends "base.html" %}
+
+{% block title %}Jadwal Saya - TEL-CARE{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="dashboard-layout">
+
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-logo small">TC</div>
+                <div>
+                    <h3>TEL-CARE</h3>
+                    <small>Counselor Panel</small>
+                </div>
+            </div>
+
+            <nav>
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('counselor_schedule') }}" class="active">Jadwal Saya</a>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <a href="{{ url_for('logout') }}">Keluar</a>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+
+            <div class="page-header">
+                <div>
+                    <p class="eyebrow">COUNSELOR PANEL</p>
+                    <h1>Jadwal Saya</h1>
+                    <p>Kelola jadwal dan pantau pasien yang terdaftar pada sesi Anda.</p>
+                </div>
+
+                <div class="user-profile-mini">
+                    <div class="user-avatar">C</div>
+                    <div>
+                        <strong>{{ session.get('full_name', 'Konselor') }}</strong>
+                        <span>Konselor</span>
+                    </div>
+                </div>
+            </div>
+
+            <section class="counselor-summary">
+
+                <div class="counselor-summary-card">
+                    <span>Total Pasien Hari Ini</span>
+                    <strong>{{ summary.total_patients or 0 }}</strong>
+                </div>
+
+                <div class="counselor-summary-card">
+                    <span>Menunggu</span>
+                    <strong>{{ summary.waiting or 0 }}</strong>
+                </div>
+
+                <div class="counselor-summary-card">
+                    <span>Sedang Diproses</span>
+                    <strong>{{ summary.processing or 0 }}</strong>
+                </div>
+
+                <div class="counselor-summary-card">
+                    <span>Selesai</span>
+                    <strong>{{ summary.completed or 0 }}</strong>
+                </div>
+
+            </section>
+
+            <div class="section-heading">
+                <div>
+                    <h2>Daftar Jadwal dan Pasien</h2>
+                    <p>Hanya menampilkan jadwal yang ditugaskan kepada akun Anda.</p>
+                </div>
+            </div>
+
+            {% if schedules %}
+
+                {% for schedule in schedules %}
+
+                    {% if loop.first or schedule.session_date != schedules[loop.index0 - 1].session_date %}
+                        <section class="counselor-day-section">
+                            <div class="counselor-day-heading">
+                                <div>
+                                    <h2>{{ schedule.session_date }}</h2>
+                                    <p>Jadwal konseling Anda</p>
+                                </div>
+                            </div>
+                    {% endif %}
+
+                    {% if loop.first or schedule.schedule_id != schedules[loop.index0 - 1].schedule_id %}
+                        <div class="counselor-session-card">
+
+                            <div class="counselor-session-header">
+                                <div>
+                                    <h3>{{ schedule.start_time }} - {{ schedule.end_time }}</h3>
+                                    <p>
+                                        {{ schedule.mode }} ·
+                                        Kapasitas {{ schedule.capacity }} pasien
+                                    </p>
+                                </div>
+
+                                <span class="mode-badge">{{ schedule.mode }}</span>
+                            </div>
+
+                            <div class="counselor-patient-list">
+                    {% endif %}
+
+                    {% if schedule.booking_id %}
+                        {% if schedule.status != 'Dibatalkan' %}
+                            <div class="counselor-patient">
+                                <div class="counselor-patient-info">
+                                    <strong>
+                                        Antrean {{ schedule.queue_number }} —
+                                        {{ schedule.student_name }}
+                                    </strong>
+                                    <p>Kategori: {{ schedule.category }}</p>
+                                    <p>Status: {{ schedule.status }}</p>
+                                    <p><strong>Cerita Pasien:</strong></p>
+
+                                    <div class="patient-description">
+                                        {{ schedule.description or 'Pasien belum menuliskan cerita.' }}
+                                    </div>
+                                </div>
+
+                                <span class="queue-status
+                                    {% if schedule.status == 'Menunggu' %}status-menunggu
+                                    {% elif schedule.status == 'Diproses' %}status-diproses
+                                    {% elif schedule.status == 'Selesai' %}status-selesai
+                                    {% endif %}">
+                                    {{ schedule.status }}
+                                </span>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div class="counselor-no-patient">
+                            Belum ada pasien yang mendaftar pada sesi ini.
+                        </div>
+                    {% endif %}
+
+                    {% if loop.last or schedule.schedule_id != schedules[loop.index0 + 1].schedule_id %}
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if loop.last or schedule.session_date != schedules[loop.index0 + 1].session_date %}
+                        </section>
+                    {% endif %}
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty-state">
+                    <div class="empty-icon">◷</div>
+                    <h3>Belum Ada Jadwal</h3>
+                    <p>Jadwal konseling yang ditugaskan kepada Anda akan muncul di sini.</p>
+                </div>
+
+            {% endif %}
+
+        </main>
+    </div>
+</div>
+{% endblock %}
