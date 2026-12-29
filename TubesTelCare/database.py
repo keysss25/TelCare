@@ -236,11 +236,11 @@ def init_db():
     """)
 
     # Tambahkan kolom phone_number jika belum tersedia
-cursor.execute("PRAGMA table_info(bookings)")
+    cursor.execute("PRAGMA table_info(bookings)")
 columns = [column[1] for column in cursor.fetchall()]
 
-if "phone_number" not in columns:
-    cursor.execute("""
+    if "phone_number" not in columns:
+        cursor.execute("""
         ALTER TABLE bookings
         ADD COLUMN phone_number TEXT
     """)
