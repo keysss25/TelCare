@@ -7,17 +7,25 @@
 <div class="login-page">
 
     <div class="login-brand">
-        <div class="brand-logo">TC</div>
+        <img src="{{ url_for('static', filename='image/logo.jpg') }}"
+        alt="Logo TEL-CARE"
+        class="brand-logo">
         <h1>TEL-CARE</h1>
         <p>Student Counseling Service</p>
 
         <div class="brand-message">
-            <h2>Your Wellbeing Matters.</h2>
-            <p>
-                Ruang aman untuk bercerita, memahami diri,
-                dan menemukan dukungan.
-            </p>
-        </div>
+    <h2>Your Wellbeing Matters.</h2>
+    <p>
+        Ruang aman untuk bercerita, memahami diri,
+        dan menemukan dukungan.
+    </p>
+
+    <img
+        src="{{ url_for('static', filename='image/login.jpg') }}"
+        alt="Ilustrasi layanan konseling TEL-CARE"
+        class="login-illustration"
+    >
+</div>
 
         <span class="brand-footer">
             TELKOM UNIVERSITY

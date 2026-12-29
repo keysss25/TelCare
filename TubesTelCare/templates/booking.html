@@ -359,6 +359,28 @@
                 id="modalScheduleId"
             >
 
+<div class="form-group">
+    <label for="phone_number">
+        Nomor Telepon / WhatsApp
+    </label>
+
+    <input
+        type="tel"
+        name="phone_number"
+        id="phone_number"
+        placeholder="Contoh: 081234567890"
+        autocomplete="tel"
+        maxlength="20"
+        required
+    >
+
+    <small>
+        Nomor telepon digunakan admin dan konselor
+        untuk konfirmasi serta informasi terkait konseling.
+    </small>
+</div>
+
+
             <div class="form-group">
                 <label for="category">
                     Kategori Konseling
@@ -716,11 +738,11 @@
 
 
 <script>
-document.addEventListener("DOMContentLoaded", function () {
 
+
+document.addEventListener("DOMContentLoaded", function () {
     const modal = document.getElementById("bookingModal");
     const closeButton = document.getElementById("closeBookingModal");
-    const bookingButtons = document.querySelectorAll(".booking-button");
 
     const scheduleId = document.getElementById("modalScheduleId");
     const counselor = document.getElementById("modalCounselor");
@@ -728,43 +750,40 @@ document.addEventListener("DOMContentLoaded", function () {
     const selectedTime = document.getElementById("modalTime");
     const selectedMode = document.getElementById("modalMode");
 
-    function openModal(button) {
-
-        scheduleId.value = button.dataset.id;
-        counselor.textContent = button.dataset.counselor;
-        selectedDate.textContent = button.dataset.date;
-        selectedTime.textContent =
-            button.dataset.start + " - " + button.dataset.end;
-        selectedMode.textContent = button.dataset.mode;
-
-        modal.classList.add("show");
-    }
-
-    function closeModal() {
-        modal.classList.remove("show");
-    }
-
-    bookingButtons.forEach(function (button) {
+    // Membuka modal ketika mahasiswa memilih jam
+    document.querySelectorAll(".booking-button").forEach(function (button) {
         button.addEventListener("click", function () {
-            openModal(button);
+            scheduleId.value = this.dataset.id;
+            counselor.textContent = this.dataset.counselor;
+            selectedDate.textContent = this.dataset.date;
+            selectedTime.textContent =
+                this.dataset.start + " - " + this.dataset.end;
+            selectedMode.textContent = this.dataset.mode;
+
+            modal.classList.add("show");
         });
     });
 
-    closeButton.addEventListener("click", closeModal);
+    // Menutup modal
+    closeButton.addEventListener("click", function () {
+        modal.classList.remove("show");
+    });
 
+    // Menutup modal jika klik area luar
     modal.addEventListener("click", function (event) {
         if (event.target === modal) {
-            closeModal();
+            modal.classList.remove("show");
         }
     });
 
+    // Menutup modal dengan tombol Escape
     document.addEventListener("keydown", function (event) {
         if (event.key === "Escape") {
-            closeModal();
+            modal.classList.remove("show");
         }
     });
-
 });
+
 </script>
 
 {% endblock %}

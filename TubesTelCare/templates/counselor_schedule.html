@@ -120,8 +120,22 @@
                                     <p><strong>Cerita Pasien:</strong></p>
 
                                     <div class="patient-description">
-                                        {{ schedule.description or 'Pasien belum menuliskan cerita.' }}
-                                    </div>
+    {{ schedule.description or 'Pasien belum menuliskan cerita.' }}
+</div>
+
+<div class="patient-phone">
+    <strong>Nomor Telepon / WhatsApp:</strong>
+
+    {% if schedule.phone_number %}
+        <a href="https://wa.me/{{ schedule.phone_number|replace('+', '')|replace('-', '')|replace(' ', '') }}"
+           target="_blank"
+           rel="noopener noreferrer">
+            {{ schedule.phone_number }}
+        </a>
+    {% else %}
+        <span>Belum tersedia</span>
+    {% endif %}
+</div>
                                 </div>
 
                                 <span class="queue-status

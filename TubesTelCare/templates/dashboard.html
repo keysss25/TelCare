@@ -9,7 +9,9 @@
 
     <aside class="sidebar">
         <div class="sidebar-brand">
-            <div class="brand-logo small">TC</div>
+            <img src="{{ url_for('static', filename='image/logo.jpg') }}"
+            alt="Logo TEL-CARE"
+            class="brand-logo small">
             <div>
                 <h2>TEL-CARE</h2>
                 <span>Student Counseling</span>
@@ -71,7 +73,10 @@
                 </p>
             </div>
 
-            <div class="welcome-icon">♥</div>
+            <div class="welcome-image">
+        <img src="{{ url_for('static', filename='image/dashboard.jpg') }}"
+            alt="Ilustrasi TEL-CARE">
+</div>
         </section>
 
         {% if session.role == "student" %}

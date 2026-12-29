@@ -1361,9 +1361,26 @@ def booking():
             "description", ""
         ).strip()
 
-        if not schedule_id or not category or not description:
+        # Ambil nomor telepon
+        phone_number = request.form.get(
+            "phone_number", ""
+        ).strip()
+
+        # Validasi data booking
+        if (
+            not schedule_id
+            or not category
+            or not description
+            or not phone_number
+        ):
             connection.close()
             flash("Lengkapi seluruh data booking.", "error")
+            return redirect(url_for("booking"))
+
+        # Validasi sederhana nomor telepon
+        if not phone_number.replace("+", "").replace("-", "").replace(" ", "").isdigit():
+            connection.close()
+            flash("Format nomor telepon tidak valid.", "error")
             return redirect(url_for("booking"))
 
         try:
@@ -1435,6 +1452,7 @@ def booking():
 
             queue_number = (last_queue or 0) + 1
 
+            # Simpan booking beserta nomor telepon
             connection.execute(
                 """
                 INSERT INTO bookings (
@@ -1443,16 +1461,18 @@ def booking():
                     queue_number,
                     category,
                     description,
+                    phone_number,
                     status
                 )
-                VALUES (?, ?, ?, ?, ?, 'Menunggu')
+                VALUES (?, ?, ?, ?, ?, ?, 'Menunggu')
                 """,
                 (
                     session["user_id"],
                     schedule_id,
                     queue_number,
                     category,
-                    description
+                    description,
+                    phone_number
                 )
             )
 
@@ -1553,6 +1573,7 @@ def booking():
                     selected_mode
                 )
             ).fetchall()
+
         finally:
             connection.close()
 
@@ -1563,6 +1584,7 @@ def booking():
         selected_mode=selected_mode,
         today=today
     )
+
 
 
 # =====================================================
@@ -1611,6 +1633,11 @@ def my_bookings():
         "my_bookings.html",
         bookings=bookings_data
     )
+
+
+# =====================================================
+# JADWAL SAYA - KONSELOR
+# =====================================================
 
 
 # =====================================================
@@ -1691,6 +1718,7 @@ def counselor_schedule():
                 bookings.queue_number,
                 bookings.category,
                 bookings.description,
+                bookings.phone_number,
                 bookings.status,
 
                 users.full_name AS student_name
@@ -1698,11 +1726,11 @@ def counselor_schedule():
             FROM schedules
 
             LEFT JOIN bookings
-            ON bookings.schedule_id = schedules.id
-            AND bookings.status != 'Dibatalkan'
+                ON bookings.schedule_id = schedules.id
+                AND bookings.status != 'Dibatalkan'
 
-        LEFT JOIN users
-            ON bookings.user_id = users.id
+            LEFT JOIN users
+                ON bookings.user_id = users.id
 
             WHERE schedules.counselor_id = ?
 
@@ -1723,6 +1751,7 @@ def counselor_schedule():
         summary=summary,
         today=today
     )
+
 
 # =====================================================
 # PEMBATALAN BOOKING
