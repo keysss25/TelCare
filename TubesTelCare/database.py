@@ -235,16 +235,15 @@ def init_db():
         )
     """)
 
-    # Tambahkan kolom phone_number jika belum tersedia
+        # Tambahkan kolom phone_number jika belum tersedia
     cursor.execute("PRAGMA table_info(bookings)")
-columns = [column[1] for column in cursor.fetchall()]
+    columns = [column["name"] for column in cursor.fetchall()]
 
     if "phone_number" not in columns:
         cursor.execute("""
-        ALTER TABLE bookings
-        ADD COLUMN phone_number TEXT
-    """)
-
+            ALTER TABLE bookings
+            ADD COLUMN phone_number TEXT
+        """)
     # =================================================
     # MIGRATION FOR EXISTING DATABASE
     # =================================================
